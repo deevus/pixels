@@ -316,6 +316,8 @@ Create `~/.config/pixels/config.toml`:
 # description  = "Rust toolchain"
 ```
 
+If `XDG_CONFIG_HOME` is set, pixels reads `$XDG_CONFIG_HOME/pixels/config.toml` instead. On macOS, if `~/.config/pixels/config.toml` does not exist, pixels reads `~/Library/Application Support/pixels/config.toml`. On Windows, the fallback is `%AppData%\pixels\config.toml`.
+
 ### Priority Order
 
 1. TOML config file (`~/.config/pixels/config.toml`)

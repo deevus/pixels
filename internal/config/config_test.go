@@ -496,8 +496,71 @@ func TestConfigPathXDG(t *testing.T) {
 	}
 }
 
-func TestConfigPathDefault(t *testing.T) {
+// setHome points the user's home directory at a temporary one.
+func setHome(t *testing.T) string {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // Windows
 	t.Setenv("XDG_CONFIG_HOME", "")
+	return home
+}
+
+func writeFile(t *testing.T, path string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestConfigPathDotConfig(t *testing.T) {
+	want := filepath.Join(setHome(t), ".config", "pixels", "config.toml")
+	writeFile(t, want)
+
+	if got := configPath(); got != want {
+		t.Errorf("configPath() = %q, want %q", got, want)
+	}
+}
+
+func TestPreferExisting(t *testing.T) {
+	tests := []struct {
+		name          string
+		preferred     bool
+		fallback      bool
+		wantPreferred bool
+	}{
+		{name: "only preferred", preferred: true, wantPreferred: true},
+		{name: "only fallback", fallback: true},
+		{name: "both", preferred: true, fallback: true, wantPreferred: true},
+		{name: "neither"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			preferred := filepath.Join(t.TempDir(), "config.toml")
+			fallback := filepath.Join(t.TempDir(), "config.toml")
+			if tt.preferred {
+				writeFile(t, preferred)
+			}
+			if tt.fallback {
+				writeFile(t, fallback)
+			}
+
+			want := fallback
+			if tt.wantPreferred {
+				want = preferred
+			}
+			if got := preferExisting(preferred, fallback); got != want {
+				t.Errorf("preferExisting() = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestConfigPathDefault(t *testing.T) {
+	setHome(t)
 
 	got := configPath()
 	configDir, _ := os.UserConfigDir()
