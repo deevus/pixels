@@ -311,7 +311,18 @@ func configPath() string {
 		return filepath.Join(dir, "pixels", "config.toml")
 	}
 	dir, _ := os.UserConfigDir()
-	return filepath.Join(dir, "pixels", "config.toml")
+	return preferExisting(
+		expandHome("~/.config/pixels/config.toml"),
+		filepath.Join(dir, "pixels", "config.toml"),
+	)
+}
+
+// preferExisting returns preferred if it exists, otherwise fallback.
+func preferExisting(preferred, fallback string) string {
+	if _, err := os.Stat(preferred); err == nil {
+		return preferred
+	}
+	return fallback
 }
 
 // InsecureSkipVerify returns whether TLS verification should be skipped.
