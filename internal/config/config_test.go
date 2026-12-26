@@ -525,6 +525,19 @@ func TestConfigPathDotConfig(t *testing.T) {
 	}
 }
 
+func TestConfigPathWithoutHome(t *testing.T) {
+	setHome(t)
+	t.Setenv("HOME", "")
+	t.Setenv("USERPROFILE", "") // Windows
+	t.Chdir(t.TempDir())
+	literal := filepath.Join("~", ".config", "pixels", "config.toml")
+	writeFile(t, literal)
+
+	if got := configPath(); got == literal {
+		t.Errorf("configPath() = %q, want no file from the working directory", got)
+	}
+}
+
 func TestPreferExisting(t *testing.T) {
 	tests := []struct {
 		name          string

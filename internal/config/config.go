@@ -311,10 +311,12 @@ func configPath() string {
 		return filepath.Join(dir, "pixels", "config.toml")
 	}
 	dir, _ := os.UserConfigDir()
-	return preferExisting(
-		expandHome("~/.config/pixels/config.toml"),
-		filepath.Join(dir, "pixels", "config.toml"),
-	)
+	fallback := filepath.Join(dir, "pixels", "config.toml")
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return fallback
+	}
+	return preferExisting(filepath.Join(home, ".config", "pixels", "config.toml"), fallback)
 }
 
 // preferExisting returns preferred if it exists, otherwise fallback.
